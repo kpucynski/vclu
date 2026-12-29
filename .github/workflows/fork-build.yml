@@ -56,9 +56,13 @@ jobs:
       - name: Test
         run: go test ./...
 
-      # GoReleaser takes the version from a tag on HEAD; it is pushed as the release's tag
+      # GoReleaser takes the version from a tag on HEAD. Pushed first, so the release's tag is the
+      # built commit (left to GoReleaser, GitHub would make it on the default branch); a push with
+      # GITHUB_TOKEN starts no workflow, so release.yml does not run on it.
       - name: Tag
-        run: git tag "v$VERSION"
+        run: |
+          git tag "v$VERSION"
+          git push origin "refs/tags/v$VERSION"
 
       - uses: goreleaser/goreleaser-action@v6
         with:
